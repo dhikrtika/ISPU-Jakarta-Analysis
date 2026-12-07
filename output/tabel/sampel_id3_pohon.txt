@@ -1,0 +1,5 @@
+pm25 = Rendah
+    pm10 = Rendah
+        co = Rendah → BAIK
+pm25 = Sedang → SEDANG
+pm25 = Tinggi → TIDAK SEHAT
