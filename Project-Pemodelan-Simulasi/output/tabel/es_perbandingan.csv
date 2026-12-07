@@ -1,0 +1,3 @@
+model,parameter,MAE,MSE,MAPE,MAPE_validasi
+SES,alpha=0.9,9.8808,162.6603,11.0341,8.7313
+Holt,"alpha=0.8, beta=0.7",11.9079,220.1042,13.11,16.917
