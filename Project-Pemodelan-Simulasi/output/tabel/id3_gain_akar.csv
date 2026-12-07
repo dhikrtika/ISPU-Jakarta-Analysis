@@ -1,9 +1,0 @@
-atribut,nilai,jumlah,BAIK,SEDANG,TIDAK SEHAT,entropy,gain
-pm25,Rendah,48,15,33,0,0.896,0.7821
-pm25,Sedang,279,6,269,4,0.2577,0.7821
-pm25,Tinggi,110,0,2,108,0.1311,0.7821
-pm10,Rendah,166,20,138,8,0.8003,0.1742
-pm10,Sedang,266,1,166,99,0.9855,0.1742
-pm10,Tinggi,5,0,0,5,0.0,0.1742
-co,Rendah,436,21,303,112,1.0793,0.0012
-co,Sedang,1,0,1,0,0.0,0.0012

@@ -1,4 +1,0 @@
-variabel,r,t_hitung,p_value,signifikan_5%,interpretasi
-pm25,0.8997,48.0702,5.603333572703368e-198,True,sangat kuat positif
-pm10,0.7382,25.5205,4.7286485279188074e-95,True,kuat positif
-co,0.4223,10.8647,5.092546395437349e-25,True,sedang positif

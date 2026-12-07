@@ -1,5 +1,0 @@
-kode,kriteria,tipe,bobot
-C1,rata_pm25,cost,0.35
-C2,rata_pm10,cost,0.25
-C3,rata_co,cost,0.15
-C4,persen_tidak_sehat,cost,0.25
