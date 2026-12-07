@@ -51,48 +51,7 @@ Periode analisis: 2023-01-01 s.d. 2024-12-31. Validasi peramalan: 2025-01-01 s.d
 | DKI5 (Kebon Jeruk) | 0.8651 | 1.0000 | 0.5641 | 0.2599 | 0.7024 | 4 |
 | DKI4 (Lubang Buaya) | 0.8765 | 0.7521 | 0.5860 | 0.2263 | 0.6393 | 5 |
 
-## 5. ID3 (train 437, test 109)
-Entropy awal: 1.0781
-
-| atribut | nilai | jumlah | BAIK | SEDANG | TIDAK SEHAT | entropy | gain |
-|---|---|---|---|---|---|---|---|
-| pm25 | Rendah | 48 | 15 | 33 | 0 | 0.8960 | 0.7821 |
-| pm25 | Sedang | 279 | 6 | 269 | 4 | 0.2577 | 0.7821 |
-| pm25 | Tinggi | 110 | 0 | 2 | 108 | 0.1311 | 0.7821 |
-| pm10 | Rendah | 166 | 20 | 138 | 8 | 0.8003 | 0.1742 |
-| pm10 | Sedang | 266 | 1 | 166 | 99 | 0.9855 | 0.1742 |
-| pm10 | Tinggi | 5 | 0 | 0 | 5 | 0.0000 | 0.1742 |
-| co | Rendah | 436 | 21 | 303 | 112 | 1.0793 | 0.0012 |
-| co | Sedang | 1 | 0 | 1 | 0 | 0.0000 | 0.0012 |
-
-```
-pm25 = Rendah
-    pm10 = Rendah
-        co = Rendah → SEDANG
-    pm10 = Sedang → SEDANG
-pm25 = Sedang
-    pm10 = Rendah
-        co = Rendah → SEDANG
-        co = Sedang → SEDANG
-    pm10 = Sedang
-        co = Rendah → SEDANG
-    pm10 = Tinggi → TIDAK SEHAT
-pm25 = Tinggi
-    pm10 = Rendah → TIDAK SEHAT
-    pm10 = Sedang
-        co = Rendah → TIDAK SEHAT
-    pm10 = Tinggi → TIDAK SEHAT
-```
-
-Akurasi data uji: 95.41%
-
-| aktual | SEDANG | TIDAK SEHAT |
-|---|---|---|
-| BAIK | 5 | 0 |
-| SEDANG | 76 | 0 |
-| TIDAK SEHAT | 0 | 28 |
-
-## 6. Exponential Smoothing
+## 5. Exponential Smoothing
 | model | parameter | MAE | MSE | MAPE | MAPE_validasi |
 |---|---|---|---|---|---|
 | SES | alpha=0.9 | 9.8808 | 162.6603 | 11.0341 | 8.7313 |

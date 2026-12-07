@@ -1,12 +1,12 @@
 """Pipeline analisis kualitas udara (ISPU) DKI Jakarta.
 
-Urutan: pre-processing → korelasi & regresi → SAW → ID3 → exponential smoothing.
+Urutan: pre-processing → korelasi & regresi → SAW → exponential smoothing.
 Hasil tersimpan di folder output/ dan ringkasannya di output/ringkasan_hasil.md.
 """
 
 import pandas as pd
 
-from src import config, exponential_smoothing, id3, korelasi_regresi, preprocessing, saw
+from src import config, exponential_smoothing, korelasi_regresi, preprocessing, saw
 from src.utils import siapkan_folder
 
 
@@ -23,7 +23,7 @@ def tabel_md(df: pd.DataFrame, index: bool = False) -> str:
     return "\n".join(baris)
 
 
-def tulis_ringkasan(data, kr, hasil_saw, hasil_id3, hasil_es) -> str:
+def tulis_ringkasan(data, kr, hasil_saw, hasil_es) -> str:
     awal, akhir = config.PERIODE_ANALISIS
     teks = [
         "# Ringkasan Hasil Analisis ISPU DKI Jakarta",
@@ -47,20 +47,7 @@ def tulis_ringkasan(data, kr, hasil_saw, hasil_id3, hasil_es) -> str:
         "",
         tabel_md(hasil_saw["hasil"], index=True),
         "",
-        f"## 5. ID3 (train {hasil_id3['n_train']}, test {hasil_id3['n_test']})",
-        f"Entropy awal: {hasil_id3['entropy_awal']:.4f}",
-        "",
-        tabel_md(hasil_id3["gain_akar"]),
-        "",
-        "```",
-        id3.pohon_ke_teks(hasil_id3["pohon"]).rstrip(),
-        "```",
-        "",
-        f"Akurasi data uji: {hasil_id3['akurasi']:.2%}",
-        "",
-        tabel_md(hasil_id3["confusion"], index=True),
-        "",
-        "## 6. Exponential Smoothing",
+        "## 5. Exponential Smoothing",
         tabel_md(hasil_es["perbandingan"]),
         "",
         tabel_md(hasil_es["ramalan"]),
@@ -98,19 +85,6 @@ def tampilkan_saw(hasil_saw: dict) -> None:
         print(f"    {int(row['peringkat'])}. {stasiun:<22} V = {row['V']:.4f}")
 
 
-def tampilkan_id3(hasil_id3: dict) -> None:
-    print(f"  Entropy awal : {hasil_id3['entropy_awal']:.4f}")
-    gain = hasil_id3["gain_akar"].drop_duplicates("atribut")
-    print("  Gain akar    : " + " | ".join(f"{r.atribut} {r.gain:.4f}" for r in gain.itertuples(index=False)))
-    print("  Pohon keputusan:")
-    for baris in id3.pohon_ke_teks(hasil_id3["pohon"]).splitlines():
-        print(f"    {baris}")
-    print(f"  Akurasi data uji: {hasil_id3['akurasi']:.2%} ({hasil_id3['n_test']} data)")
-    print("  Confusion matrix (baris = aktual, kolom = prediksi):")
-    for baris in hasil_id3["confusion"].to_string().splitlines():
-        print(f"    {baris}")
-
-
 def tampilkan_es(hasil_es: dict) -> None:
     for row in hasil_es["perbandingan"].itertuples(index=False):
         print(f"  {row.model:<4} ({row.parameter}): MAPE latih = {row.MAPE:.2f}%, MAPE validasi = {row.MAPE_validasi:.2f}%")
@@ -122,27 +96,23 @@ def tampilkan_es(hasil_es: dict) -> None:
 def main() -> None:
     siapkan_folder()
 
-    judul("[1/5] Pre-processing")
+    judul("[1/4] Pre-processing")
     data = preprocessing.jalankan()
     tampilkan_preprocessing(data)
 
-    judul("[2/5] Korelasi & Regresi")
+    judul("[2/4] Korelasi & Regresi")
     kr = korelasi_regresi.jalankan(data["harian"])
     tampilkan_korelasi_regresi(kr)
 
-    judul("[3/5] Simple Additive Weighting (SAW)")
+    judul("[3/4] Simple Additive Weighting (SAW)")
     hasil_saw = saw.jalankan(data["stasiun"])
     tampilkan_saw(hasil_saw)
 
-    judul("[4/5] ID3")
-    hasil_id3 = id3.jalankan(data["harian"])
-    tampilkan_id3(hasil_id3)
-
-    judul("[5/5] Exponential Smoothing")
+    judul("[4/4] Exponential Smoothing")
     hasil_es = exponential_smoothing.jalankan(data["bulanan"], data["bulanan_validasi"])
     tampilkan_es(hasil_es)
 
-    ringkasan = tulis_ringkasan(data, kr, hasil_saw, hasil_id3, hasil_es)
+    ringkasan = tulis_ringkasan(data, kr, hasil_saw, hasil_es)
     (config.OUTPUT_DIR / "ringkasan_hasil.md").write_text(ringkasan, encoding="utf-8")
     print(f"\nSelesai. Tabel & grafik tersimpan di: {config.OUTPUT_DIR.relative_to(config.ROOT)}/")
 

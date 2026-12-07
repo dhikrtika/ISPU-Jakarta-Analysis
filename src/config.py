@@ -47,15 +47,9 @@ SAW_KRITERIA = [
     ("C4", "persen_tidak_sehat", "cost", 0.25),
 ]
 
-# ID3: diskretisasi nilai ISPU tiap polutan memakai batas kategori ISPU resmi
-# (PermenLHK No. 14/2020): <=50 baik, 51-100 sedang, >100 tidak sehat
-BATAS_DISKRET = [-np.inf, 50, 100, np.inf]
-LABEL_DISKRET = ["Rendah", "Sedang", "Tinggi"]
-
 # Exponential Smoothing: kandidat parameter untuk grid search
 GRID_ALPHA = np.round(np.arange(0.1, 1.0, 0.1), 1)
 GRID_BETA = np.round(np.arange(0.1, 1.0, 0.1), 1)
 
 # Ukuran sampel untuk perhitungan manual di laporan
 N_SAMPEL_REGRESI = 10
-N_SAMPEL_ID3_PER_KELAS = 5

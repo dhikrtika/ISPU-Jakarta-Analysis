@@ -40,7 +40,7 @@ Stasiun pemantau:
 
 | File processed | Isi |
 |---|---|
-| `harian_jakarta.csv` | ISPU harian 2023–2024 dengan PM2.5, PM10, dan CO lengkap. Dipakai untuk korelasi, regresi, dan ID3 |
+| `harian_jakarta.csv` | ISPU harian 2023–2024 dengan PM2.5, PM10, dan CO lengkap. Dipakai untuk korelasi dan regresi |
 | `harian_stasiun.csv` | Data harian per stasiun 2023–2024. Dipakai untuk SAW |
 | `bulanan_jakarta.csv` | Rata-rata ISPU per bulan 2023–2024. Dipakai untuk Exponential Smoothing |
 | `bulanan_validasi_2025.csv` | Rata-rata ISPU Januari–Februari 2025, untuk validasi peramalan |
@@ -48,18 +48,18 @@ Stasiun pemantau:
 ## Catatan periode 2023–2024 (periode analisis)
 
 - PM2.5 sudah terukur hampir setiap hari dan menjadi polutan kritis di sekitar 90% hari.
-- PM10 kosong total pada Mei–Agustus 2023. Hari-hari ini dibuang untuk korelasi, regresi, dan ID3.
+- PM10 kosong total pada Mei–Agustus 2023. Hari-hari ini dibuang untuk korelasi dan regresi.
   Runtun waktu tetap lengkap, karena hanya membutuhkan nilai ISPU.
 
 ## Catatan seluruh periode 2010–2025
 
 1. **`ispu_dki_all.csv` bukan gabungan semua stasiun.** File ini berisi nilai harian tertinggi
    dari kelima stasiun, satu baris per hari. Angka ini yang biasa dipakai sebagai ISPU harian Jakarta.
-   - Cocok untuk Exponential Smoothing, Korelasi, Regresi, dan ID3.
+   - Cocok untuk Exponential Smoothing, Korelasi, dan Regresi.
    - Untuk **SAW** (membandingkan 5 stasiun), pakai file per stasiun `ispu_dki1–5.csv`.
 2. **File per stasiun tidak punya data tahun 2022.** File `ispu_dki_all.csv` tetap lengkap untuk 2022.
 3. **PM2.5 kosong di sekitar 77% baris** jika dihitung untuk seluruh periode, karena baru rutin diukur
    sejak 2021. Kolom polutan lain hanya kosong sekitar 2–5%.
 4. Sekitar 2.400 baris di file per stasiun berkategori `TIDAK ADA DATA` dengan `max = 0`. Baris ini harus dibuang.
 5. Kategori `SANGAT TIDAK SEHAT` (207 baris) dan `BERBAHAYA` (1 baris) jumlahnya sedikit.
-   Untuk ID3, kategori ini bisa digabung ke `TIDAK SEHAT`.
+   Kategori ini digabung ke `TIDAK SEHAT`.

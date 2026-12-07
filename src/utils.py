@@ -20,21 +20,14 @@ def simpan_tabel(df: pd.DataFrame, nama: str, index: bool = False) -> None:
     df.to_csv(config.TABEL_DIR / f"{nama}.csv", index=index)
 
 
-def simpan_teks(teks: str, nama: str) -> None:
-    (config.TABEL_DIR / f"{nama}.txt").write_text(teks, encoding="utf-8")
-
-
 def simpan_grafik(fig: plt.Figure, nama: str) -> None:
     fig.savefig(config.GRAFIK_DIR / f"{nama}.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 
-def split_acak(df: pd.DataFrame, test_size: float, seed: int, stratify: str | None = None):
-    """Bagi data menjadi train/test. Jika `stratify` diisi, proporsi kelas dijaga."""
-    if stratify:
-        test = df.groupby(stratify, group_keys=False).sample(frac=test_size, random_state=seed)
-    else:
-        test = df.sample(frac=test_size, random_state=seed)
+def split_acak(df: pd.DataFrame, test_size: float, seed: int):
+    """Bagi data menjadi train/test secara acak."""
+    test = df.sample(frac=test_size, random_state=seed)
     return df.drop(test.index), test
 
 
