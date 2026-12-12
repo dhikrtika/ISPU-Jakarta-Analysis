@@ -1,78 +1,71 @@
-# Analisis Kualitas Udara DKI Jakarta (ISPU)
+# Jakarta Air Quality (ISPU) Analysis, 2023-2024
 
-Analisis Indeks Standar Pencemar Udara (ISPU) DKI Jakarta periode 2023–2024 menggunakan
-empat pendekatan pemodelan:
+Which pollutant drives Jakarta's air-quality index, which monitoring station has the cleanest air, and can next month's index be forecast? This project answers those questions with four statistical methods, all **implemented from scratch with NumPy and pandas** (no machine-learning libraries), so every step follows its formula.
 
-| Metode | Pertanyaan yang dijawab |
-|---|---|
-| Korelasi Pearson | Polutan mana yang paling berhubungan dengan nilai ISPU? |
-| Regresi Linier | Seberapa baik PM2.5 dapat diperkirakan dari PM10 dan CO? |
-| Simple Additive Weighting (SAW) | Stasiun mana yang kualitas udaranya paling baik? |
-| Exponential Smoothing (SES & Holt) | Berapa rata-rata ISPU bulan berikutnya? |
+![Daily ISPU in Jakarta](output/grafik/ispu_harian.png)
 
-Seluruh metode diimplementasikan langsung dengan NumPy dan pandas, tanpa library machine learning,
-agar setiap langkah perhitungan sesuai dengan rumusnya.
+## Key results
 
-## Dataset
+| Method | Question | Result |
+|---|---|---|
+| Pearson correlation | Which pollutant relates most to the ISPU value? | PM2.5 r = **0.90**, PM10 r = 0.74, CO r = 0.42 (all significant at 5%) |
+| Linear regression | Can PM2.5 be estimated from PM10 and CO? | `PM2.5 = 19.36 + 0.92·PM10 + 0.85·CO`, test R² = **0.66** (simple model: 0.58) |
+| Simple Additive Weighting (SAW) | Which station has the best air? | Best: **DKI3 Jagakarsa** (V = 0.944). Worst: DKI4 Lubang Buaya (V = 0.639) |
+| Exponential smoothing | Can next month's average ISPU be forecast? | Simple smoothing (α = 0.9) beat Holt: validation MAPE **8.7%** vs 16.9% |
 
-[Air Quality Index in Jakarta](https://www.kaggle.com/datasets/senadu34/air-quality-index-in-jakarta-2010-2021)
-(Kaggle). Sumber asli: Satu Data Jakarta, Dinas Lingkungan Hidup Provinsi DKI Jakarta.
-Data harian dari 5 stasiun pemantau, Januari 2010 – Februari 2025. Detail kolom dan catatan kualitas
-data ada di [`dataset_ispu_jakarta/README.md`](dataset_ispu_jakarta/README.md).
+<p>
+<img src="output/grafik/korelasi_heatmap.png" width="48%">
+<img src="output/grafik/saw_peringkat.png" width="48%">
+</p>
+<p>
+<img src="output/grafik/regresi_pm10_pm25.png" width="48%">
+<img src="output/grafik/es_peramalan.png" width="48%">
+</p>
 
-## Struktur
+## Data
+
+[Air Quality Index in Jakarta](https://www.kaggle.com/datasets/senadu34/air-quality-index-in-jakarta-2010-2021) (Kaggle), originally from Satu Data Jakarta / DKI Jakarta Environment Agency. Daily readings from 5 monitoring stations; I analysed 2023-2024 and kept January-February 2025 aside to check the forecasts.
+
+Cleaning (`src/preprocessing.py`): of 731 days in the period, 546 days with complete pollutant data remained after removing "no data" days and missing values. The two most severe categories were merged into "Unhealthy" because they were too rare to analyse separately.
+
+## Method
+
+1. **Pre-processing:** period filter, removal of missing data, monthly averages for the time series.
+2. **Correlation:** Pearson coefficients between PM2.5, PM10, CO and ISPU, with t-tests for significance.
+3. **Regression:** simple and multiple least squares, evaluated on a held-out 20% test split (437 train / 109 test days).
+4. **SAW:** five stations scored on four cost criteria (mean PM2.5, PM10, CO and share of unhealthy days).
+5. **Exponential smoothing:** SES and Holt, with parameters chosen by grid search on training error, then checked against the actual January-February 2025 values.
+
+## Limitations
+
+- The forecast was validated on **only 2 months**, so the SES-vs-Holt gap is suggestive, not conclusive.
+- SAW criteria weights (0.35 / 0.25 / 0.15 / 0.25) are a judgement call; different weights could change the ranking.
+- About 25% of days were dropped for missing data, which may bias results if outages aren't random.
+- R² = 0.66 means a third of PM2.5 variation is unexplained by PM10 and CO alone.
+
+## Project structure
 
 ```
-├── main.py                      # menjalankan seluruh pipeline
-├── src/
-│   ├── config.py                # path, periode, fitur, dan parameter metode
-│   ├── preprocessing.py         # pembersihan data & agregasi bulanan
-│   ├── korelasi_regresi.py      # korelasi Pearson, regresi sederhana & berganda
-│   ├── saw.py                   # Simple Additive Weighting
-│   ├── exponential_smoothing.py # SES & Holt
-│   └── utils.py                 # metrik evaluasi & penyimpanan output
-├── dataset_ispu_jakarta/
-│   ├── raw/                     # data asli dari Kaggle
-│   └── processed/               # data hasil pre-processing (dibuat otomatis)
-└── output/                      # dibuat otomatis
-    ├── ringkasan_hasil.md       # ringkasan seluruh hasil
-    ├── tabel/                   # tabel hasil tiap metode (.csv)
-    ├── grafik/                  # visualisasi (.png)
-    └── sampel_manual/           # sampel kecil untuk verifikasi perhitungan manual
+main.py                       runs the full pipeline
+src/config.py                 paths, period, features, method parameters
+src/preprocessing.py          cleaning and monthly aggregation
+src/korelasi_regresi.py       correlation and regression
+src/saw.py                    Simple Additive Weighting
+src/exponential_smoothing.py  SES and Holt
+output/                       tables (.csv), charts (.png), ringkasan_hasil.md
 ```
 
-## Menjalankan
+## Run it
 
-Python 3.10 atau lebih baru.
+Python 3.10+:
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-Semua parameter (periode, fitur, bobot SAW, grid parameter smoothing) diatur di `src/config.py`.
+Full numeric results are written to `output/ringkasan_hasil.md`.
 
-## Alur
+## Author
 
-1. **Pre-processing**
-   - Filter periode 2023–2024.
-   - Buang hari berkategori `TIDAK ADA DATA` dan hari dengan nilai polutan kosong.
-   - Gabungkan kategori `SANGAT TIDAK SEHAT` dan `BERBAHAYA` ke `TIDAK SEHAT`.
-   - Hitung rata-rata ISPU per bulan untuk runtun waktu.
-2. **Korelasi**: koefisien Pearson antar PM2.5, PM10, CO, dan ISPU, beserta uji signifikansi t.
-3. **Regresi**: PM2.5 terhadap PM10 (sederhana) dan terhadap PM10 + CO (berganda) dengan metode
-   kuadrat terkecil. Evaluasi memakai pembagian data latih/uji 80:20.
-4. **SAW**: 5 stasiun dinilai dengan 4 kriteria cost: rata-rata PM2.5, PM10, CO, dan persentase hari tidak sehat.
-5. **Exponential Smoothing**: SES dan Holt dengan parameter terbaik dari grid search (MSE minimum).
-   Hasil ramalan divalidasi dengan data aktual Januari–Februari 2025.
-
-## Hasil Utama
-
-| Metode | Hasil |
-|---|---|
-| Korelasi | PM2.5 berkorelasi sangat kuat dengan ISPU (r = 0,90), PM10 kuat (0,74), CO sedang (0,42) |
-| Regresi | Berganda `PM2.5 = 19,36 + 0,92·PM10 + 0,85·CO`, R² uji = 0,66 |
-| SAW | Terbaik: DKI3 Jagakarsa (V = 0,9437). Terburuk: DKI4 Lubang Buaya (V = 0,6393) |
-| Exponential Smoothing | SES (α = 0,9) lebih baik dari Holt, MAPE validasi 8,7% vs 16,9% |
-
-Rincian lengkap ada di `output/ringkasan_hasil.md`.
+Dhika Artika. 
